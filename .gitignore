@@ -1,0 +1,10 @@
+node_modules
+.idea
+package-lock.json
+.env
+.env.*
+*.pem
+*.ppk
+*.key
+id_rsa*
+id_ed25519*

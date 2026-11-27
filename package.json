@@ -1,0 +1,13 @@
+{
+  "name": "Docker NodeJS App",
+  "version": "1.0.0",
+  "description": "Dockerized Node.js App for Lab 9 CI/CD",
+  "author": "Len",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
