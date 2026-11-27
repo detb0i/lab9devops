@@ -27,12 +27,11 @@ jobs:
           docker rm -f test-app || true
           docker run -d --name test-app -p "${HOST_PORT}:${CONTAINER_PORT}" "$IMAGE"
           trap 'docker rm -f test-app || true' EXIT
-          for i in $(seq 1 15); do
+          for i in $(seq 1 10); do
             if curl -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"; then
-              echo "Application check passed on attempt $i"
               exit 0
             fi
-            sleep 1
+            sleep 2
           done
           docker logs test-app || true
           exit 1
@@ -69,12 +68,11 @@ jobs:
               --restart unless-stopped \
               -p "${HOST_PORT}:${CONTAINER_PORT}" \
               "$IMAGE"
-            for i in $(seq 1 15); do
+            for i in $(seq 1 10); do
               if curl -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"; then
-                echo "EC2 deployment check passed on attempt $i"
                 exit 0
               fi
-              sleep 1
+              sleep 2
             done
             sudo docker logs "$CONTAINER_NAME" || true
             exit 1
