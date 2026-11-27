@@ -27,7 +27,15 @@ jobs:
           docker rm -f test-app || true
           docker run -d --name test-app -p "${HOST_PORT}:${CONTAINER_PORT}" "$IMAGE"
           trap 'docker rm -f test-app || true' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"
+          for i in $(seq 1 15); do
+            if curl -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"; then
+              echo "Application check passed on attempt $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs test-app || true
+          exit 1
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
@@ -61,4 +69,12 @@ jobs:
               --restart unless-stopped \
               -p "${HOST_PORT}:${CONTAINER_PORT}" \
               "$IMAGE"
-            curl --retry 10 --retry-connrefused --retry-delay 2 -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"
+            for i in $(seq 1 15); do
+              if curl -fsS "http://127.0.0.1:${HOST_PORT}/" | grep -q "Lab9"; then
+                echo "EC2 deployment check passed on attempt $i"
+                exit 0
+              fi
+              sleep 1
+            done
+            sudo docker logs "$CONTAINER_NAME" || true
+            exit 1
